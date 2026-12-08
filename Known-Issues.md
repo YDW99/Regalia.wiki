@@ -24,7 +24,7 @@
 ```bash
 python3 - <<'PY'
 from pathlib import Path
-import yaml
+import yaml  # 需要 PyYAML；无该依赖时改用 `ls .github/workflows/*.yml | wc -l` 复算
 for p in sorted(Path('.github/workflows').glob('*.yml')):
     yaml.safe_load(p.read_text())
 print(len(list(Path('.github/workflows').glob('*.yml'))))
@@ -49,7 +49,7 @@ PY
 
 ## 四、桥接面审计是持续任务
 
-当前共有 **<!-- fact:bridge-methods -->105<!-- /fact --> 个** `@JavascriptInterface` 方法声明，按唯一方法名计 **<!-- fact:bridge-method-names -->100<!-- /fact --> 个**。主对页 `StockfishNative` 为 **<!-- fact:bridge-methods-stockfish -->92<!-- /fact -->** 个，统计页 `StatsActivity` 为 **<!-- fact:bridge-methods-stats -->13<!-- /fact -->** 个；复算：`python3 verifier/v13/wiki-facts.py`。
+当前共有 **<!-- fact:bridge-methods -->106<!-- /fact --> 个** `@JavascriptInterface` 方法声明，按唯一方法名计 **<!-- fact:bridge-method-names -->100<!-- /fact --> 个**。主对页 `StockfishNative` 为 **<!-- fact:bridge-methods-stockfish -->93<!-- /fact -->** 个，统计页 `StatsActivity` 为 **<!-- fact:bridge-methods-stats -->13<!-- /fact -->** 个；复算：`python3 verifier/v13/wiki-facts.py`。
 
 **口径**：直接 `grep -o` 会把注释里的注解名也计入，不能当作方法声明数。JS 没有调用点也只是审计线索——方法可能由 Java 内部调用或供未来页面使用，不据此直接删除。任何新增桥接方法都应复核输入校验、线程、持久化与页面暴露范围，见 [架构](Architecture) 的「跨域契约」。
 
@@ -57,7 +57,7 @@ PY
 
 根文档和轮次记录保存了许多历史 `chess.html` 指纹。它们用于追溯当时交付，不应被复制成当前值。当前生成物的 SHA-256 为：
 
-<!-- fact:bundle-sha256 -->ca9a664ab60b83adb1e8f1677305373b9f47ab316f47d85bc08ea550df907557<!-- /fact -->
+<!-- fact:bundle-sha256 -->a6385ce5ee0e7f5dcaa1a61eced0df9172e3154a946cd924a8ef2adb4085a5f8<!-- /fact -->
 
 ```bash
 sha256sum src/main/assets/chess.html
@@ -71,7 +71,7 @@ python3 verifier/v13/wiki-ledger.py
 
 `README.md`、`BUILDING.md`、`PRIVACY.md`、`PATCH-NOTES.md` 和验证器索引保留了较长的逐轮历史。具体字节数、行数和轮次位置会持续变化，本页不再沉积一组无法自动复算的数字。
 
-**使用方式**：当前操作先读文件前置的通用说明与 [Wiki](Home)；历史记录用于追溯，不应覆盖当前构建、隐私或安全边界。更新日志保持由上至下从新到旧，新增条目不得把旧事实改写成当前事实。
+**使用方式**：当前操作先读文件前置的通用说明与 [Wiki](Home)；历史记录用于追溯，不应覆盖当前构建、隐私或安全边界。更新日志保持由上至下从新到旧，新增条目不得把旧事实改写成当前事实。**例外**：仓库根 `README.md` 的轮次记录是**按轮次追加**（最旧在上、最新在下），与 `Home.md` 第 48 行的说明一致；本页其余文档一律从新到旧。
 
 ## 七、version.properties 不是 Release 发布证明
 
@@ -115,7 +115,8 @@ python3 verifier/v13/wiki-ledger.py
 
 以下仅作防回归索引，具体实现以当前源码为准：
 
-- 引擎退出后被旧回调复活、握手超时阻断恢复、setup 窗口丢失 stop、选项能力为空误判支持。
+- 引擎退出后被旧回调复活、握手超时阻断恢复、选项能力为空误判支持。
+- setup 窗口丢失 stop —— **仅部分覆盖**：`startPonder()` 派发前已复查停止请求，但「最后一次检查」与「dispatch」之间的指令级窗口仍然存在，详见 [引擎集成](Engine-Integration)；不要把它当作已完全修复而不再排查。
 - 引擎未就绪时设置静默丢弃、设置导入失败误报成功、写入绕过原子发布。
 - 翻转棋盘导致引擎替玩家走棋、`Skill Level 0` 被默认值表达式覆盖。
 - round-112 的 PGN 重命名、引擎错误表面、SAF 中英反馈、缓存上限、导出清理、进度快照与选项批处理问题。

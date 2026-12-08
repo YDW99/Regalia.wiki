@@ -13,7 +13,7 @@
 
 ## Java 层（`src/main/java/com/Regalia/`）
 
-**<!-- fact:java-lines -->18,416<!-- /fact --> 行**，<!-- fact:java-files -->20<!-- /fact --> 个文件。逐文件行数会随修复变化，下表只列稳定职责；需要行数时运行 `wc -l src/main/java/com/Regalia/*.java`。
+**<!-- fact:java-lines -->19150<!-- /fact --> 行**，<!-- fact:java-files -->20<!-- /fact --> 个文件。逐文件行数会随修复变化，下表只列稳定职责；需要行数时运行 `wc -l src/main/java/com/Regalia/*.java`。
 
 | 文件 | 职责 |
 |---|---|
@@ -34,7 +34,7 @@
 | `HapticManager.java` | 触觉反馈 |
 | `StabilizationHelper.java` | 传感器融合的棋盘防抖 |
 | `TlsSecurityHelper.java` | TLS 配置参考实现（不做运行时强制） |
-| `RootDetector.java` | root 检测（仅信息性，用于 About 对话框） |
+| `RootDetector.java` | root 检测（About 对话框信息 + 决定是否复算缓存引擎 SHA-256；校验失败时删除缓存并重新提取） |
 | `ChessApp.java` | Application 生命周期与崩溃保护 |
 | `ChessWebViewClient.java` | 页面加载处理、渲染进程崩溃恢复 |
 
@@ -52,7 +52,7 @@
 | `chess960.js` | Chess960 SP-ID、Shredder-FEN、960 易位规则 |
 | `pgn-standard.js` | 标准化 PGN 编解码、NAG、`[%csl]` / `[%cal]`、TimeControl |
 | `ui-gameflow.js` | 开局流程与棋钟子系统 |
-| `state-store.js` | 全局状态存储（类 Redux，单一真源） |
+| `state-store.js` | 全局状态存储（类 Redux，**部分迁移**）：大部分对局状态仍在模块全局变量中，`ui.js` 直接持有 `gameState`；Store 尚未成为对局状态的权威来源 |
 | `eco-data.js` | ECO 开局分类数据 + IndexedDB 缓存 |
 
 拼接顺序固定：`game-logic → chess960 → pgn-standard → state-store → ai-bridge → tablebase → eco-data → ui-gameflow → ui-interactions → ui`。**改模块顺序要格外小心**，见 [架构](Architecture)。

@@ -102,7 +102,10 @@
 
 ## 门禁电池（CI 中实际执行的 32 个顶层检查项）
 
-`unzip-folder-optimized.yml` 的 `verifier_gate` 作业在 `/tmp/gate`（候选树）上跑 **32 项**，顺序固定。这里把 v13 source-gate 的 if/else 两种 manifest 调用方式计为同一项；`round112-run-all.py` 内部的 7 个子检查和 `round114-run-all.py` 内部的 11 个子检查不重复计入顶层数：
+`unzip-folder-optimized.yml` 的 `verifier_gate` 作业在 `/tmp/gate`（候选树）上按固定顺序**调用 32 项**。这里把 v13 source-gate 的 if/else 两种 manifest 调用方式计为同一项；`round112-run-all.py` 内部的 7 个子检查和 `round114-run-all.py` 内部的 11 个子检查不重复计入顶层数。
+
+⚠️ **本节标题沿用「实际执行的 32 个顶层检查项」，但它是调用清单，不是「每次都跑全」的保证**（v1.2.4 round-122 更正）：CI 中 `verifier/v11`、`verifier/v13` 的**执行程序**会被目标分支的可信快照覆盖（PR 时即目标分支的旧门禁），候选树新增的验证器不会在这次 CI 里执行；`run_guard()` 在脚本缺失时只输出 `::notice::` 且返回 0、不算失败。因此「上跑 **32 项**」指调用清单的规模，不等于每次 CI 都跑全这 32 项。子 runner 一旦启动仍然 fail closed：它自己的子脚本缺失会被判 FAIL。
+
 
 | # | 项 | 断言 / 作用 |
 |---|---|---|
@@ -126,6 +129,10 @@
 
 ```bash
 git fetch --no-tags origin f78317919818a02c1fa169a99b85cad6ebf8a1fe
+# round-120 (R120-05): the round-115 battery reads this fixed baseline with
+#   `git show` and exits 78 when the object is missing, which the runner counts
+#   as a failure. A fresh clone therefore needs it fetched as well.
+git fetch --no-tags origin 5d2fdce4a12449397c58654e26110840ce1df01f
 git branch -f r77-base f78317919818a02c1fa169a99b85cad6ebf8a1fe
 mkdir -p /tmp/r77base && git archive r77-base | tar -x -C /tmp/r77base
 export REGALIA_R77_BASE=/tmp/r77base
